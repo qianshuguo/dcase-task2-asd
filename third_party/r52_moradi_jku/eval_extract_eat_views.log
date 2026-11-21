@@ -1,0 +1,17 @@
+Device: cuda | views: ['diff'] | machines: ['BlowerDustCollector', 'Sander', 'SewingMachine', 'ToothBrush', 'ToyDrone'] | cache: /home/yasamans/dcase2023_task2_baseline_ae/eval_emb_cache
+Loading frozen EAT: worstchan/EAT-base_epoch30_finetune_AS2M
+Loading frozen EAT model: worstchan/EAT-base_epoch30_finetune_AS2M
+/home/yasamans/.conda/envs/dcase2026/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+Loading weights:   0%|          | 0/154 [00:00<?, ?it/s]Loading weights: 100%|██████████| 154/154 [00:00<00:00, 13672.64it/s]
+  [eat] BlowerDustCollector/train: 1000 clips dim=768 (34.8s)
+  [eat] BlowerDustCollector/test: 200 clips dim=768 (7.0s)
+  [eat] Sander/train: 1000 clips dim=768 (33.8s)
+  [eat] Sander/test: 200 clips dim=768 (6.8s)
+  [eat] SewingMachine/train: 1000 clips dim=768 (33.6s)
+  [eat] SewingMachine/test: 200 clips dim=768 (6.6s)
+  [eat] ToothBrush/train: 1000 clips dim=768 (33.8s)
+  [eat] ToothBrush/test: 200 clips dim=768 (6.7s)
+  [eat] ToyDrone/train: 1000 clips dim=768 (34.2s)
+  [eat] ToyDrone/test: 200 clips dim=768 (6.9s)
+EAT raw-view extraction complete.

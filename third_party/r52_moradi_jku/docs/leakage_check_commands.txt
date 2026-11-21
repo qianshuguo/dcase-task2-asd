@@ -1,0 +1,54 @@
+Leakage check commands — DCASE 2026 Task 2 valid system
+Run from project root (or github_upload_dcase2026_valid_06277/).
+
+=== 1. No per-machine hyperparameter dicts ===
+grep -rn "MACHINE_HPARAMS\|machine_hparams\|per_machine" \
+    src/score_ldknn_target_robust.py \
+    src/score_eat_wiener_v3.py \
+    src/search_fusion_eat_diff_v3_fine.py \
+    src/valid_old_branch_reconstruction.py \
+    src/search_fusion_with_valid_recon.py
+# Expected: zero matches
+
+=== 2. No ACP or test-label optimization ===
+grep -rn "acp\|acp_weight\|test_label\|y_true" \
+    src/score_ldknn_target_robust.py \
+    src/score_eat_wiener_v3.py \
+    src/search_fusion_eat_diff_v3_fine.py \
+    src/valid_old_branch_reconstruction.py
+# Expected: zero matches
+
+=== 3. roc_auc_score only in reporting functions ===
+grep -n "roc_auc_score" \
+    src/score_ldknn_target_robust.py \
+    src/score_eat_wiener_v3.py \
+    src/search_fusion_with_valid_recon.py
+# Expected: only inside eval_omega(), machine_metrics(), or machine_report()
+# (reporting/held-out eval) — never inside a selector or weight optimizer
+
+=== 4. No threshold tuning on anomalous labels ===
+grep -rn "threshold\|anomal.*thresh\|y_true.*thresh" \
+    src/score_ldknn_target_robust.py \
+    src/score_eat_wiener_v3.py \
+    src/search_fusion_eat_diff_v3_fine.py
+# Expected: zero matches (decision threshold fixed at score > 0)
+
+=== 5. LOMO firewall assertion ===
+grep -n "assert.*heldout\|assert.*held_out\|heldout not in" \
+    src/search_fusion_with_valid_recon.py
+# Expected: at least one assert confirming heldout not in heldin_machines
+
+=== 6. No shiftall using labels ===
+grep -n "label\|anomal\|y_true" \
+    src/score_ldknn_target_robust.py | grep -i "shift\|augment\|bank"
+# Expected: zero matches (shiftall uses train embeddings only, not labels)
+
+=== 7. Global constant weights only ===
+grep -n "per_machine\|machine_weight\|\[machine\]\|\[m\].*weight" \
+    src/search_fusion_eat_diff_v3_fine.py \
+    src/search_fusion_with_valid_recon.py
+# Expected: zero matches
+
+=== 8. Full scan on all src/ files ===
+grep -rn "MACHINE_HPARAMS\|acp\|test_label\|y_true\|per_machine" src/
+# Expected: zero matches

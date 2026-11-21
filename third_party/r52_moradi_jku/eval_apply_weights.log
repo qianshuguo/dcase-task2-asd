@@ -1,0 +1,27 @@
+======================================================================
+apply_frozen_weights.py — evaluation submission generation
+======================================================================
+Components (4):
+  [0] eval_submission_beats_wiener_v3  (w=0.3000)
+  [1] eval_submission_eat_diff  (w=0.1000)
+  [2] eval_submission_beats_wiener_v1  (w=0.4000)
+  [3] eval_submission_eat_diff_v3  (w=0.2000)
+Weight set: A  full-dev no-zscore, competitive dev-selected  [0.30, 0.10, 0.40, 0.20]  dev Omega 0.6256
+Output dir: submissions/eval_fulldev_nozscore_A
+
+Loading component scores (no z-score normalization)...
+  5 CSVs loaded  |  machines: ['BlowerDustCollector', 'Sander', 'SewingMachine', 'ToothBrush', 'ToyDrone']
+
+Wrote 5 anomaly-score + 5 decision-result CSVs → submissions/eval_fulldev_nozscore_A
+
+Verifying output...
+  Total CSVs: 10  (expected 10)
+  All files present and non-empty.
+
+Compliance checklist:
+  [x] No evaluation labels used
+  [x] No test-score distribution used for normalization
+  [x] Weights are frozen global constants (no optimization)
+  [x] Decision threshold = score > 0 (train-derived)
+  [x] Output: anomaly_score_<machine>_section_<sec>.csv
+  [x] Output: decision_result_<machine>_section_<sec>.csv

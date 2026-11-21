@@ -1,0 +1,31 @@
+tag=eat_diff: 7 machines, 4 configs
+
+config             Omega  meanHM worstHM  fan_HM slid_HM  fan_tgt
+-----------------------------------------------------------------
+qk1_none          0.5629  0.5711  0.4680  0.5541  0.4680   0.5844
+qk1_shiftall      0.5830  0.5840  0.5545  0.5755  0.5545   0.6152
+qk2_shiftall      0.5799  0.5817  0.5389  0.5776  0.5389   0.6060
+qk3_shiftall      0.5782  0.5804  0.5358  0.5770  0.5358   0.6216
+
+--- LOMO config-selection ---
+  ToyCar         -> qk1_shiftall     HM=0.6028 (sel 0.5808)
+  ToyCarEmu      -> qk1_shiftall     HM=0.5669 (sel 0.5868)
+  bearingEmu     -> qk1_shiftall     HM=0.5742 (sel 0.5856)
+  fan            -> qk1_shiftall     HM=0.5755 (sel 0.5854)
+  gearboxEmu     -> qk1_shiftall     HM=0.5805 (sel 0.5845)
+  sliderEmu      -> qk1_shiftall     HM=0.5545 (sel 0.5889)
+  valveEmu       -> qk1_shiftall     HM=0.6333 (sel 0.5757)
+LOMO avg held-out HM:   0.5840
+LOMO worst held-out HM: 0.5545
+
+Deployable: qk1_shiftall  (full-dev Omega 0.5830)
+  ToyCar         src=0.5972 tgt=0.7044 pAUC=0.5311 HM=0.6028
+  ToyCarEmu      src=0.5528 tgt=0.6932 pAUC=0.4900 HM=0.5669
+  bearingEmu     src=0.5908 tgt=0.5776 pAUC=0.5553 HM=0.5742
+  fan            src=0.5988 tgt=0.6152 pAUC=0.5216 HM=0.5755
+  gearboxEmu     src=0.5652 tgt=0.6608 pAUC=0.5305 HM=0.5805
+  sliderEmu      src=0.5824 tgt=0.5572 pAUC=0.5268 HM=0.5545
+  valveEmu       src=0.7248 tgt=0.5900 pAUC=0.6016 HM=0.6333
+Wrote DCASE CSVs → submission_eat_diff_v3_best
+
+VERIFY written submission_eat_diff_v3_best: Omega=0.5830

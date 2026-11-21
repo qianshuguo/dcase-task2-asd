@@ -1,0 +1,109 @@
+DCASE 2026 Task 2 — Final Valid System Summary
+Omega = 0.6277 | LOMO avg HM = 0.6229 | LOMO worst HM = 0.5640
+Date: 2026-06-05
+
+================================================================================
+FINAL SUBMISSION
+================================================================================
+
+Folder:  submission_fusion_eat_diff_v3_best
+Omega:   0.6277 (verified from written on-disk CSVs)
+LOMO avg held-out HM:   0.6229  (gate: >= 0.6210 ✓)
+LOMO worst held-out HM: 0.5640  (gate: >= 0.5599 ✓)
+
+Fusion weights [0.46, 0.08, 0.22, 0.24] over:
+  submission_beats_wiener_v3_best                  (w=0.46)
+  submission_eat_diff                              (w=0.08)
+  submission_valid_recon_beats_wiener_k3pca256     (w=0.22)
+  submission_eat_diff_v3_best                      (w=0.24)
+
+Per-machine:
+  ToyCar     src=0.6948 tgt=0.7424 pAUC=0.5426 HM=0.6481
+  ToyCarEmu  src=0.5460 tgt=0.8324 pAUC=0.4911 HM=0.5918
+  bearingEmu src=0.6432 tgt=0.6096 pAUC=0.6200 HM=0.6240
+  fan        src=0.7632 tgt=0.4944 pAUC=0.6142 HM=0.6047  ← +0.0443 vs prev best
+  gearboxEmu src=0.6100 tgt=0.6628 pAUC=0.5311 HM=0.5963
+  sliderEmu  src=0.6508 tgt=0.5968 pAUC=0.5474 HM=0.5953
+  valveEmu   src=0.9196 tgt=0.6976 pAUC=0.7147 HM=0.7653
+
+LOMO per fold:
+  ToyCar    : w=[0.42,0.14,0.22,0.22]  HM=0.6491
+  ToyCarEmu : w=[0.40,0.12,0.26,0.22]  HM=0.5885
+  bearingEmu: w=[0.38,0.08,0.30,0.24]  HM=0.6208
+  fan       : w=[0.66,0.10,0.16,0.08]  HM=0.5640  ← worst
+  gearboxEmu: w=[0.40,0.12,0.26,0.22]  HM=0.5887
+  sliderEmu : w=[0.34,0.12,0.30,0.24]  HM=0.5838
+  valveEmu  : w=[0.46,0.08,0.22,0.24]  HM=0.7653
+
+================================================================================
+PROGRESSION HISTORY
+================================================================================
+
+Phase 1 — Baseline (5way EAT views refined):
+  Omega = 0.57489
+
+Phase 2 — BEATs+Wiener valid reconstruction (k=3, pca=256):
+  Omega = 0.5876  (+0.0127 vs Phase 1)
+  LOMO avg HM = 0.5941
+
+Phase 2b — 2-way fusion beats+Wiener + eat_diff:
+  Omega = 0.5931  (+0.0055 vs Phase 2)
+
+Phase 3 — sliderEmu rescue (confirmed saturated):
+  Omega = 0.5938  (+0.0007, negligible)
+
+Phase 4 — LDKNN scoring head (replaces PCA-Mahalanobis on target bank):
+  submission_beats_wiener_v2_best standalone: Omega = 0.5935
+  submission_fusion_ldknn_best (3-way): Omega = 0.6043
+  LOMO avg = 0.5998, LOMO worst = 0.5009
+
+Phase 5 — shiftall target augmentation (source→target mean-shift):
+  submission_beats_wiener_v3_best standalone: Omega = 0.6108
+  submission_fusion_ldknn_v3_best (3-way): Omega = 0.6214
+  LOMO avg = 0.6210, LOMO worst = 0.5599
+  Fan HM = 0.5604  ← still bottleneck
+
+Phase 6 — EAT+Wiener+v3 (Plan A):
+  submission_eat_wiener_v3_best: Omega = 0.5830 (useful but 4-way fusion 0.5526)
+  REJECTED for fusion — worsened LOMO worst from 0.5599 to 0.5526
+
+Phase 6 — CLAP-HTSAT+Wiener+v3 (Plan B):
+  submission_clap_wiener_v3_best: Omega = 0.5782
+  fan src AUC = 0.4732 (below chance) — REJECTED
+
+Phase 6 — PANNs/CNN14+Wiener+v3 (Plan B-alt):
+  submission_panns_wiener_v3_best: Omega = 0.5771
+  fan tgt AUC = 0.3824 (worst of all) — REJECTED
+
+Phase 7 — EAT raw-diff + v3 (Plan C-A):
+  submission_eat_diff_v3_best standalone: Omega = 0.5830
+  fan src = 0.5988, fan tgt = 0.6152 ← first candidate with both > 0.5
+  Coarse fusion (step=0.05): Omega = 0.6271, LOMO avg = 0.6200 (FAILED gate by 0.001)
+  Fine fusion (step=0.02): Omega = 0.6277, LOMO avg = 0.6229, LOMO worst = 0.5640
+  DECISION: KEEP — all gates pass ✓
+
+================================================================================
+KEY VALIDITY CHECKS
+================================================================================
+
+Leakage grep (on final scripts):
+  grep -rn "MACHINE_HPARAMS|acp|test_label|y_true|per_machine" src/ → 0 matches
+
+Protected submission folders (14 CSVs each, untouched throughout):
+  submission_fusion_ldknn_v3_best/       (prev best, Omega 0.6214)
+  submission_beats_wiener_v3_best/       (standalone v3 BEATs)
+  submission_fusion_ldknn_best/          (Phase 4, Omega 0.6043)
+  submission_valid_recon_beats_wiener_k3pca256/  (v1 baseline, Omega 0.5876)
+
+Omega verification from written CSVs:
+  load_data(["submission_fusion_eat_diff_v3_best"]) → eval_omega(..., [1.0]) = 0.6277 ✓
+
+LOMO firewall:
+  assert heldout not in heldin_machines  (present in search_fusion_with_valid_recon.py)
+
+All hyperparameters are global constants:
+  LDKNN: query_k=1, k_s=16, k_t=9 (all machines)
+  shiftall: shift = target_mean - source_mean (train normals only, all machines)
+  Fusion: w=[0.46, 0.08, 0.22, 0.24] (all machines)
+  EAT cap: 0.25 (constraint, not per-machine)
+================================================================================

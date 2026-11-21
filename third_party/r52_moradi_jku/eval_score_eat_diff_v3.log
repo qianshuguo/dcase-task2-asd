@@ -1,0 +1,4 @@
+tag=eat_diff: 5 machines ['BlowerDustCollector', 'Sander', 'SewingMachine', 'ToothBrush', 'ToyDrone'], 4 configs
+Eval mode: fixed config 'qk1_shiftall'; skipping ablation and LOMO.
+Writing → eval_submission_eat_diff_v3
+Wrote DCASE CSVs → eval_submission_eat_diff_v3

@@ -1,0 +1,35 @@
+Discovering clips under /home/yasamans/dcase2023_task2_baseline_ae/data/dcase2026t2/eval_data/raw
+Found 5000 train clips and 1000 test clips
+Loading frozen EAT model: worstchan/EAT-base_epoch30_finetune_AS2M
+/home/yasamans/.conda/envs/dcase2026/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+Loading weights:   0%|          | 0/154 [00:00<?, ?it/s]Loading weights: 100%|██████████| 154/154 [00:00<00:00, 6896.91it/s]
+
+=== Fitting EAT detector ===
+Fitted ('BlowerDustCollector', '00', 'source'): 990 clips, dim=3072
+Fitted ('BlowerDustCollector', '00', 'target'): 10 clips, dim=3072
+Fitted ('Sander', '00', 'source'): 990 clips, dim=3072
+Fitted ('Sander', '00', 'target'): 10 clips, dim=3072
+Fitted ('SewingMachine', '00', 'source'): 990 clips, dim=3072
+Fitted ('SewingMachine', '00', 'target'): 10 clips, dim=3072
+Fitted ('ToothBrush', '00', 'source'): 990 clips, dim=3072
+Fitted ('ToothBrush', '00', 'target'): 10 clips, dim=3072
+Fitted ('ToyDrone', '00', 'source'): 990 clips, dim=3072
+Fitted ('ToyDrone', '00', 'target'): 10 clips, dim=3072
+
+=== Scoring test clips ===
+Wrote eval_submission_eat_diff/anomaly_score_BlowerDustCollector_section_00.csv and eval_submission_eat_diff/decision_result_BlowerDustCollector_section_00.csv
+Wrote eval_submission_eat_diff/anomaly_score_Sander_section_00.csv and eval_submission_eat_diff/decision_result_Sander_section_00.csv
+Wrote eval_submission_eat_diff/anomaly_score_SewingMachine_section_00.csv and eval_submission_eat_diff/decision_result_SewingMachine_section_00.csv
+Wrote eval_submission_eat_diff/anomaly_score_ToothBrush_section_00.csv and eval_submission_eat_diff/decision_result_ToothBrush_section_00.csv
+Wrote eval_submission_eat_diff/anomaly_score_ToyDrone_section_00.csv and eval_submission_eat_diff/decision_result_ToyDrone_section_00.csv
+
+Machine          Sec AUC source AUC target       pAUC
+----------------------------------------------------------
+BlowerDustCollector  00        nan        nan        nan
+Sander            00        nan        nan        nan
+SewingMachine     00        nan        nan        nan
+ToothBrush        00        nan        nan        nan
+ToyDrone          00        nan        nan        nan
+----------------------------------------------------------
+Official-style harmonic mean Î©: nan

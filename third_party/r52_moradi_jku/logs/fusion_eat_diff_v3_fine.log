@@ -1,0 +1,39 @@
+Fine grid step=0.02, cap=0.25
+
+B: 3-way beats+diff_v3+v1: Omega 0.6263  worstHM 0.5920  fan_HM 0.6024  fan_tgt 0.4928  w=[0.46 0.3  0.24]
+C: 4-way beats+old+v1+diff_v3: Omega 0.6277  worstHM 0.5918  fan_HM 0.6047  fan_tgt 0.4944  w=[0.46 0.08 0.22 0.24]
+
+=== BEST: ['submission_beats_wiener_v3_best', 'submission_eat_diff', 'submission_valid_recon_beats_wiener_k3pca256', 'submission_eat_diff_v3_best'] ===
+  ToyCar         src=0.6948 tgt=0.7424 pAUC=0.5426 HM=0.6481
+  ToyCarEmu      src=0.5460 tgt=0.8324 pAUC=0.4911 HM=0.5918
+  bearingEmu     src=0.6432 tgt=0.6096 pAUC=0.6200 HM=0.6240
+  fan            src=0.7632 tgt=0.4944 pAUC=0.6142 HM=0.6047
+  gearboxEmu     src=0.6100 tgt=0.6628 pAUC=0.5311 HM=0.5963
+  sliderEmu      src=0.6508 tgt=0.5968 pAUC=0.5474 HM=0.5953
+  valveEmu       src=0.9196 tgt=0.6976 pAUC=0.7147 HM=0.7653
+  Omega 0.6277  worstHM 0.5918  meanHM 0.6322
+
+--- LOMO (step 0.02, cap 0.25) ---
+  ToyCar         wien=0.42 diff=0.14 reco=0.22 diff=0.22  HM=0.6491
+  ToyCarEmu      wien=0.40 diff=0.12 reco=0.26 diff=0.22  HM=0.5885
+  bearingEmu     wien=0.38 diff=0.08 reco=0.30 diff=0.24  HM=0.6208
+  fan            wien=0.66 diff=0.10 reco=0.16 diff=0.08  HM=0.5640
+  gearboxEmu     wien=0.40 diff=0.12 reco=0.26 diff=0.22  HM=0.5887
+  sliderEmu      wien=0.34 diff=0.12 reco=0.30 diff=0.24  HM=0.5838
+  valveEmu       wien=0.46 diff=0.08 reco=0.22 diff=0.24  HM=0.7653
+LOMO avg held-out HM:   0.6229  (prev 0.621)
+LOMO worst held-out HM: 0.5640  (prev 0.5599)
+
+Best Omega 0.6277 (prev 0.6214, delta +0.0063)  w=[0.46 0.08 0.22 0.24]  runs=['submission_beats_wiener_v3_best', 'submission_eat_diff', 'submission_valid_recon_beats_wiener_k3pca256', 'submission_eat_diff_v3_best']
+DECISION: KEEP (new best)
+Wrote 7 anomaly-score + 7 decision CSVs → submission_fusion_eat_diff_v3_best
+VERIFY written submission_fusion_eat_diff_v3_best: Omega=0.6277
+
+--- Delta vs submission_fusion_ldknn_v3_best ---
+  ToyCar         new=0.6481  old=0.6406  +0.0075 ←better
+  ToyCarEmu      new=0.5918  old=0.5936  -0.0018
+  bearingEmu     new=0.6240  old=0.6311  -0.0072 ←worse
+  fan            new=0.6047  old=0.5604  +0.0443 ←better
+  gearboxEmu     new=0.5963  old=0.5974  -0.0011
+  sliderEmu      new=0.5953  old=0.5971  -0.0018
+  valveEmu       new=0.7653  old=0.7682  -0.0029

@@ -1,0 +1,74 @@
+Loading scores WITHOUT transductive z-scoring (strict mode)...
+Common CSVs: 7  |  step=0.02  cap=0.25
+
+======================================================================
+TIER 1 — FULL-DEV (label-optimised, for comparison only)
+         Weight selected using all 7 development machine labels.
+======================================================================
+  ToyCar         src=0.6808 tgt=0.7296 pAUC=0.5384 HM=0.6387
+  ToyCarEmu      src=0.5460 tgt=0.8516 pAUC=0.4921 HM=0.5955
+  bearingEmu     src=0.6496 tgt=0.6184 pAUC=0.6226 HM=0.6299
+  fan            src=0.7204 tgt=0.4992 pAUC=0.5884 HM=0.5893
+  gearboxEmu     src=0.6052 tgt=0.6576 pAUC=0.5321 HM=0.5938
+  sliderEmu      src=0.6468 tgt=0.6120 pAUC=0.5489 HM=0.5998
+  valveEmu       src=0.9024 tgt=0.7048 pAUC=0.7137 HM=0.7637
+Full-dev Omega:   0.6256  (prev 0.6277  delta -0.0021)
+Full-dev weights: [0.3 0.1 0.4 0.2]
+
+======================================================================
+TIER 2 — STRICT LOMO / OUT-OF-FOLD DEVELOPMENT ESTIMATE
+         Per-fold: weight selected from held-in machines only.
+         Held-out machine scores evaluated after weight selection.
+         These per-fold held-out HMs are the strict dev estimate.
+======================================================================
+
+held-out       fold weights (runs order)                         src    tgt   pAUC     HM
+--------------------------------------------------------------------------------------
+ToyCar         beat=0.62  eat=0.22  vali=0.00  eat=0.16       0.6568 0.7124 0.5295 0.6231
+ToyCarEmu      beat=0.14  eat=0.04  vali=0.72  eat=0.10       0.5444 0.8184 0.4916 0.5890
+bearingEmu     beat=0.14  eat=0.04  vali=0.72  eat=0.10       0.6432 0.6020 0.6247 0.6229
+fan            beat=0.66  eat=0.24  vali=0.10  eat=0.00       0.6964 0.4592 0.5747 0.5604
+gearboxEmu     beat=0.14  eat=0.04  vali=0.72  eat=0.10       0.6040 0.6132 0.5195 0.5757
+sliderEmu      beat=0.14  eat=0.04  vali=0.72  eat=0.10       0.6520 0.5668 0.5416 0.5831
+valveEmu       beat=0.38  eat=0.06  vali=0.32  eat=0.24       0.8916 0.6824 0.7037 0.7485
+--------------------------------------------------------------------------------------
+OOF avg held-out HM:   0.6147  (prev 0.6229  delta -0.0082)
+OOF worst held-out HM: 0.5604  (prev 0.564  delta -0.0036)
+
+======================================================================
+LOMO-CONSENSUS GLOBAL WEIGHT (frozen evaluation candidate)
+  = mean of 7 per-fold best weights, clipped >= 0, renormalised.
+  Derived from per-fold selections; each fold used held-in dev
+  labels for selection.  The dev metrics below are NOT out-of-fold
+  — they are a secondary reference on the full development set.
+======================================================================
+Consensus w: [0.3171 0.0971 0.4714 0.1143]
+Dev Omega under consensus weight (secondary/reference): 0.6235
+Dev worst machine HM (secondary/reference): 0.5761
+  ToyCar         src=0.6868 tgt=0.7256 pAUC=0.5347 HM=0.6377
+  ToyCarEmu      src=0.5436 tgt=0.8568 pAUC=0.4911 HM=0.5949
+  bearingEmu     src=0.6472 tgt=0.6200 pAUC=0.6221 HM=0.6295
+  fan            src=0.7200 tgt=0.4736 pAUC=0.5858 HM=0.5761
+  gearboxEmu     src=0.6140 tgt=0.6464 pAUC=0.5289 HM=0.5922
+  sliderEmu      src=0.6472 tgt=0.6096 pAUC=0.5474 HM=0.5985
+  valveEmu       src=0.9196 tgt=0.7064 pAUC=0.7242 HM=0.7724
+
+Wrote 7 anomaly-score + 7 decision CSVs → submission_fusion_eat_diff_v3_lomo_strict_dev
+VERIFY written submission_fusion_eat_diff_v3_lomo_strict_dev: Omega=0.6235
+
+======================================================================
+SUMMARY
+======================================================================
+  Full-dev Omega (label-optimised):          0.6256  w=[0.3 0.1 0.4 0.2]
+  Strict OOF avg HM:                         0.6147
+  Strict OOF worst HM:                       0.5604
+  LOMO-consensus Omega (full-dev, for ref):  0.6235  w=[0.317 0.097 0.471 0.114]
+  Submission folder:                         submission_fusion_eat_diff_v3_lomo_strict_dev
+
+Compliance notes:
+  * No transductive z-scoring (load_data_raw omits the z-score step).
+  * Full-dev Omega uses development labels for reporting only.
+  * LOMO fold selection uses held-in labels only (firewall asserted).
+  * Consensus weight derived from per-fold selections, no held-out labels.
+  * Tie-break in scoring scripts is deterministic (config order).
+  * submission_fusion_eat_diff_v3_best/ NOT modified.

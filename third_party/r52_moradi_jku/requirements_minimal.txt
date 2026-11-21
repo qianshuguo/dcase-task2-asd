@@ -1,0 +1,16 @@
+# Minimal requirements for DCASE 2026 Task 2 valid system (Omega 0.6277)
+# Tested with Python 3.11.15, CUDA 11.8
+
+torch>=2.0.0
+torchaudio>=2.0.0
+transformers>=4.30.0
+scikit-learn>=1.2.0
+numpy>=1.24.0
+scipy>=1.10.0
+
+# For BEATs encoder (Microsoft, loaded from local .pt file)
+# No additional package needed; BEATs.py is loaded directly
+
+# For EAT encoder (HuggingFace Hub, auto-downloaded on first run)
+# Model: worstchan/EAT-base_epoch30_finetune_AS2M
+# Requires internet access on first run; cached afterward

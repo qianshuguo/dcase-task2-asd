@@ -1,0 +1,32 @@
+Device: cuda | encoders: ['beats']
+/home/yasamans/.conda/envs/dcase2026/lib/python3.11/site-packages/torch/nn/utils/weight_norm.py:143: FutureWarning: `torch.nn.utils.weight_norm` is deprecated in favor of `torch.nn.utils.parametrizations.weight_norm`.
+  WeightNorm.apply(module, name, dim)
+  [beats] BlowerDustCollector/train: 1000 clips dim=768 (37.8s)
+  [beats] BlowerDustCollector/test: 200 clips dim=768 (7.6s)
+  [beats] Sander/train: 1000 clips dim=768 (37.8s)
+  [beats] Sander/test: 200 clips dim=768 (7.6s)
+  [beats] SewingMachine/train: 1000 clips dim=768 (38.1s)
+  [beats] SewingMachine/test: 200 clips dim=768 (7.8s)
+  [beats] ToothBrush/train: 1000 clips dim=768 (24.9s)
+  [beats] ToothBrush/test: 200 clips dim=768 (4.9s)
+  [beats] ToyDrone/train: 1000 clips dim=768 (65.3s)
+  [beats] ToyDrone/test: 200 clips dim=768 (13.5s)
+
+Fixed run: encoder=beats view=wiener k=5 pca=128 fusion=equal weight=0.5
+
+Machine           src AUC  tgt AUC     pAUC       HM
+----------------------------------------------------
+  wrote anomaly_score_BlowerDustCollector_section_00.csv and decision_result_BlowerDustCollector_section_00.csv
+BlowerDustCollector      nan      nan      nan      nan
+  wrote anomaly_score_Sander_section_00.csv and decision_result_Sander_section_00.csv
+Sander                nan      nan      nan      nan
+  wrote anomaly_score_SewingMachine_section_00.csv and decision_result_SewingMachine_section_00.csv
+SewingMachine         nan      nan      nan      nan
+  wrote anomaly_score_ToothBrush_section_00.csv and decision_result_ToothBrush_section_00.csv
+ToothBrush            nan      nan      nan      nan
+  wrote anomaly_score_ToyDrone_section_00.csv and decision_result_ToyDrone_section_00.csv
+ToyDrone              nan      nan      nan      nan
+----------------------------------------------------
+Official-style Omega: nan   (current valid fixed = 0.57489)
+Delta vs baseline: +nan
+Submissions written to eval_submission_beats_wiener_v1

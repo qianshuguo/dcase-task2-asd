@@ -1,0 +1,21 @@
+Device: cuda | views: ['diff'] | machines: ['ToyCar', 'ToyCarEmu', 'bearingEmu', 'fan', 'gearboxEmu', 'sliderEmu', 'valveEmu'] | cache: valid_recon_emb_cache
+Loading frozen EAT: worstchan/EAT-base_epoch30_finetune_AS2M
+Loading frozen EAT model: worstchan/EAT-base_epoch30_finetune_AS2M
+/home/yasamans/.conda/envs/dcase2026/lib/python3.11/site-packages/timm/models/layers/__init__.py:49: FutureWarning: Importing from timm.models.layers is deprecated, please import via timm.layers
+  warnings.warn(f"Importing from {__name__} is deprecated, please import via timm.layers", FutureWarning)
+Loading weights:   0%|          | 0/154 [00:00<?, ?it/s]Loading weights: 100%|██████████| 154/154 [00:00<00:00, 7561.91it/s]
+  [eat] ToyCar/train: 1000 clips dim=768 (8.6s)
+  [eat] ToyCar/test: 200 clips dim=768 (1.7s)
+  [eat] ToyCarEmu/train: 1000 clips dim=768 (9.2s)
+  [eat] ToyCarEmu/test: 200 clips dim=768 (1.7s)
+  [eat] bearingEmu/train: 1000 clips dim=768 (9.7s)
+  [eat] bearingEmu/test: 200 clips dim=768 (1.9s)
+  [eat] fan/train: 1000 clips dim=768 (9.6s)
+  [eat] fan/test: 200 clips dim=768 (2.0s)
+  [eat] gearboxEmu/train: 1000 clips dim=768 (9.7s)
+  [eat] gearboxEmu/test: 200 clips dim=768 (2.2s)
+  [eat] sliderEmu/train: 1000 clips dim=768 (10.0s)
+  [eat] sliderEmu/test: 200 clips dim=768 (2.3s)
+  [eat] valveEmu/train: 1000 clips dim=768 (9.9s)
+  [eat] valveEmu/test: 200 clips dim=768 (2.0s)
+EAT raw-view extraction complete.
