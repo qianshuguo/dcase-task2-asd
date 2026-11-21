@@ -29,8 +29,8 @@ All three are vendored, unmodified, under [`third_party/`](third_party/). Ranks 
 | Role | Directory | Authors | Source | Official rank / score |
 |---|---|---|---|---|
 | Baseline | [`r68_baseline_ae`](third_party/r68_baseline_ae) | Nishida et al. (task organizers; code by NTT CS Labs) | [nttcslab/dcase2023_task2_baseline_ae](https://github.com/nttcslab/dcase2023_task2_baseline_ae) v5.3.0 | 68 / 59.80 (MSE mode) |
-| SOTA method A | [`r47_zhang_jaist`](third_party/r47_zhang_jaist) | Zhang Cheng, Masashi Unoki (JAIST, Japan) | [infolence/DCASE2026_Task2](https://github.com/infolence/DCASE2026_Task2) — Zhang_JAIST | 47 / 61.03 |
-| SOTA method B | [`r52_moradi_jku`](third_party/r52_moradi_jku) | Yasaman Shokriazar, Arian Moradi, Felix Leber, Alfiia Ziganshina (JKU Linz, Austria) | [ArianCodeM/dcase2026-task2-noise-aware-uasd](https://github.com/ArianCodeM/dcase2026-task2-noise-aware-uasd) — Moradi_JKU | 52 / 60.80 |
+| SOTA method A | [`r27_huang_dcase`](third_party/r27_huang_dcase) | Kaixing Ding, Da Huang, Aoyu Liu (Quectel Wireless Solutions Co, China) | [infolence/DCASE2026_Task2](https://github.com/UTurtle/residual_view_dcase2026_task2) — Huang_QWS | 27 / 62.04 |
+| SOTA method B | [`r53_kim_LUDO`](third_party/r53_kim) | JeongSik Kim, JongWoo Sung, HyeonJun Bae, BoRyeon Kim, JiAn Lee (LUDO Lab, South Korea) | [huangda0217/dcase](https://github.com/huangda0217/dcase) — Kim_LUDO | 53 / 67.72 |
 
 - **Baseline (autoencoder).** 128-band log-mel energies with 5 stacked frames (640-dim input) feed a dense autoencoder with an 8-unit bottleneck. Anomaly score: MSE reconstruction error, or Mahalanobis distance in "selective Mahalanobis" mode. It uses only the near-mic channel.
 - **Method A (Zhang_JAIST).** Frozen pre-trained BEATs embeddings with per-channel branches, a graph-refined memory bank and kNN distance scoring, then score-level fusion across channels and systems. See the `run_*_dcase2026.py` scripts and `make_dcase2026_submission.py`.
