@@ -29,23 +29,18 @@ All of these are vendored, unmodified, under [`third_party/`](third_party/). Dir
 | Role | Directory | Authors | Source | Official rank / score |
 |---|---|---|---|---|
 | Baseline | [`r68_baseline_ae`](third_party/r68_baseline_ae) | Nishida et al. (task organizers; code by NTT CS Labs) | [nttcslab/dcase2023_task2_baseline_ae](https://github.com/nttcslab/dcase2023_task2_baseline_ae) v5.3.0 | 68 / 59.80 (MSE mode) |
-<<<<<<< HEAD
-| SOTA method A | [`r47_zhang_jaist`](third_party/r47_zhang_jaist) | Zhang Cheng, Masashi Unoki (JAIST, Japan) | [infolence/DCASE2026_Task2](https://github.com/infolence/DCASE2026_Task2) — Zhang_JAIST | 47 / 61.03 |
-| SOTA method B | [`r52_moradi_jku`](third_party/r52_moradi_jku) | Yasaman Shokriazar, Arian Moradi, Felix Leber, Alfiia Ziganshina (JKU Linz, Austria) | [ArianCodeM/dcase2026-task2-noise-aware-uasd](https://github.com/ArianCodeM/dcase2026-task2-noise-aware-uasd) — Moradi_JKU | 52 / 60.80 |
+| SOTA method A | [`r27_huang_qws`](third_party/r27_huang_qws) | Kaixing Ding, Da Huang, Aoyu Liu (Quectel Wireless Solutions, Hefei, China) | [huangda0217/dcase](https://github.com/huangda0217/dcase) — Huang_QWS | 27 / 62.04 |
+| SOTA method B | [`r53_kim_ludo`](third_party/r53_kim_ludo) | JeongSik Kim, JongWoo Sung, HyeonJun Bae, BoRyeon Kim, JiAn Lee (LUDO Lab, South Korea) | [UTurtle/residual_view_dcase2026_task2](https://github.com/UTurtle/residual_view_dcase2026_task2) — Kim_LUDO | 53 / 60.73 (task2_3) |
 | Additional reference | [`r19_krag_aau`](third_party/r19_krag_aau) | Carl-Emil F. Krag, Christian Rhod, Emil Rosenlund, Simon Bøgh Bræck (Aalborg University, Denmark) | [EmilRosenlund/DCASE_2026_AAU_CE_8_822](https://github.com/EmilRosenlund/DCASE_2026_AAU_CE_8_822) — Krag_AAU | 19 / 62.59 (task2_4; task2_1 is rank 38) |
-| Additional reference | [`r27_huang_qws`](third_party/r27_huang_qws) | Kaixing Ding, Da Huang, Aoyu Liu (Quectel Wireless Solutions, Hefei, China) | [huangda0217/dcase](https://github.com/huangda0217/dcase) — Huang_QWS | 27 / 62.04 |
-| Additional reference | [`r53_kim_ludo`](third_party/r53_kim_ludo) | JeongSik Kim, JongWoo Sung, HyeonJun Bae, BoRyeon Kim, JiAn Lee | [UTurtle/residual_view_dcase2026_task2](https://github.com/UTurtle/residual_view_dcase2026_task2) — Kim_LUDO | 53 / 60.73 (task2_3) |
-=======
-| SOTA method A | [`r27_huang_dcase`](third_party/r27_huang_dcase) | Kaixing Ding, Da Huang, Aoyu Liu (Quectel Wireless Solutions Co, China) | [huangda0217/dcase](https://github.com/huangda0217/dcase) — Huang_QWS | 27 / 62.04 |
-| SOTA method B | [`r53_kim_LUDO`](third_party/r53_kim) | JeongSik Kim, JongWoo Sung, HyeonJun Bae, BoRyeon Kim, JiAn Lee (LUDO Lab, South Korea) | [infolence/DCASE2026_Task2](https://github.com/UTurtle/residual_view_dcase2026_task2) — Kim_LUDO | 53 / 67.72 |
->>>>>>> 2b9828180c4aed96255c8a38c1594439a45c033d
+| Additional reference | [`r47_zhang_jaist`](third_party/r47_zhang_jaist) | Zhang Cheng, Masashi Unoki (JAIST, Japan) | [infolence/DCASE2026_Task2](https://github.com/infolence/DCASE2026_Task2) — Zhang_JAIST | 47 / 61.03 |
+| Additional reference | [`r52_moradi_jku`](third_party/r52_moradi_jku) | Yasaman Shokriazar, Arian Moradi, Felix Leber, Alfiia Ziganshina (JKU Linz, Austria) | [ArianCodeM/dcase2026-task2-noise-aware-uasd](https://github.com/ArianCodeM/dcase2026-task2-noise-aware-uasd) — Moradi_JKU | 52 / 60.80 |
 
 - **Baseline (autoencoder).** 128-band log-mel energies with 5 stacked frames (640-dim input) feed a dense autoencoder with an 8-unit bottleneck. Anomaly score: MSE reconstruction error, or Mahalanobis distance in "selective Mahalanobis" mode. It uses only the near-mic channel.
-- **Method A (Zhang_JAIST).** Frozen pre-trained BEATs embeddings with per-channel branches, a graph-refined memory bank and kNN distance scoring, then score-level fusion across channels and systems. See the `run_*_dcase2026.py` scripts and `make_dcase2026_submission.py`.
-- **Method B (Moradi_JKU).** Frozen BEATs and EAT encoders on several "views" of the stereo signal, including Wiener denoising with the far mic as the noise reference. Scoring uses LDKNN, followed by a global weighted fusion of four components. See [`METHOD_SUMMARY.md`](third_party/r52_moradi_jku/METHOD_SUMMARY.md) and the included technical report.
+- **Method A (Huang_QWS).** Wiener denoising of the near mic, using the far mic as the noise reference. Features are sub-band spectra, BEATs embeddings and spectral contrast. Scoring is per feature, followed by adaptive geometric rank fusion whose weights depend on the source/target domain gap. The decision threshold comes from a Gamma fit. Entry point: `main.py`.
+- **Method B (Kim_LUDO).** Built on GenRepASD. Frozen SSLAM / BEATs / DaSheng embeddings for the near and far channels form a "residual view" in embedding space (α = 0.5). The memory bank is augmented with MemMixup (λ = 0.9) and reduced by PRPS prototype selection (128 prototypes); scoring is 1-NN distance. Entry points: `run_residual_view.py` and `scripts/run_residual_view_{dev,eval}.sh`.
 - **Krag_AAU.** Three tracks: BEATs and SSLAM fine-tuned with an ArcFace auxiliary classification objective (machine type × domain × attribute × channel classes), plus a 2-channel residual autoencoder. Scorers include kNN, GMM and AE error; fusion uses min-pooling with rank (offline) or z-score (online) normalization. The four submitted systems differ only in which scorers they combine; task2_4 adds GMM. See the included `P8.pdf` report.
-- **Huang_QWS.** Wiener denoising of the near mic, using the far mic as the noise reference. Features are sub-band spectra, BEATs embeddings and spectral contrast. Scoring is per feature, followed by adaptive geometric rank fusion whose weights depend on the source/target domain gap. The decision threshold comes from a Gamma fit. Entry point: `main.py`.
-- **Kim_LUDO.** Built on GenRepASD. Frozen SSLAM / BEATs / DaSheng embeddings for the near and far channels form a "residual view" in embedding space (α = 0.5). The memory bank is augmented with MemMixup (λ = 0.9) and reduced by PRPS prototype selection (128 prototypes); scoring is 1-NN distance. Entry points: `run_residual_view.py` and `scripts/run_residual_view_{dev,eval}.sh`.
+- **Zhang_JAIST.** Frozen pre-trained BEATs embeddings with per-channel branches, a graph-refined memory bank and kNN distance scoring, then score-level fusion across channels and systems. See the `run_*_dcase2026.py` scripts and `make_dcase2026_submission.py`.
+- **Moradi_JKU.** Frozen BEATs and EAT encoders on several "views" of the stereo signal, including Wiener denoising with the far mic as the noise reference. Scoring uses LDKNN, followed by a global weighted fusion of four components. See [`METHOD_SUMMARY.md`](third_party/r52_moradi_jku/METHOD_SUMMARY.md) and the included technical report.
 
 ## Planned modifications
 
@@ -85,7 +80,7 @@ bash data_download_2026add.sh    # additional training set (eval machine types, 
 bash data_download_2026eval.sh   # evaluation set (unlabeled test clips)
 ```
 
-Data goes into `data/dcase2026t2/` inside that folder. The two SOTA repos expect their own paths (`datasets/dcase2026_task2/...` for method A, configured in its `data_config.yaml` and script arguments); symlink or adjust paths rather than downloading twice.
+Data goes into `data/dcase2026t2/` inside that folder. Method A (`r27_huang_qws/main.py`) reads the same `data/dcase2026t2/{dev_data,eval_data}/raw/` layout relative to its own folder. Method B expects `data/dcase2026_task2/dev/<machine>/{train,test}`, set in `config/data_config_2026.yaml`. Symlink or adjust paths rather than downloading twice.
 
 ### 2. Baseline
 
@@ -100,10 +95,10 @@ bash 03_summarize_results.sh DCASE2026T2 -d
 
 ### 3. SOTA systems
 
-Both need pre-trained checkpoints downloaded separately: BEATs (`BEATs_iter3_plus_AS2M_finetuned_on_AS2M_cpt1.pt` from [microsoft/unilm](https://github.com/microsoft/unilm/tree/master/beats)) and, for method B, EAT ([cwx-worst-one/EAT](https://github.com/cwx-worst-one/EAT)). Each repo has its own `requirements*.txt`; use a separate virtual environment per system, since the pinned versions differ.
+Both need pre-trained checkpoints downloaded separately. Each repo has its own `requirements.txt`; use a separate virtual environment per system, since the pinned versions differ.
 
-- Method A: `pip install -r requirements.txt` (torch 2.1.2); entry points are the `run_*_dcase2026.py` scripts.
-- Method B: `pip install -r requirements_minimal.txt`; the end-to-end entry point is `scripts/reproduce_final_from_raw_data.sh`.
+- Method A (`r27_huang_qws`): `pip install -r requirements.txt` (torch 1.11.0+cu113). Put BEATs (`BEATs_iter3_plus_AS2M.pt` from [microsoft/unilm](https://github.com/microsoft/unilm/tree/master/beats)) at `inference/checkpoints/`. Run `python main.py` (dev) or `python main.py --data_type eval_data`.
+- Method B (`r53_kim_ludo`): `pip install -r requirements.txt` (torch 2.5.1+cu121). It needs the SSLAM ([ta012/SSLAM](https://github.com/ta012/SSLAM)) and BEATs checkpoints; DaSheng uses its package default. Run `bash scripts/run_residual_view_dev.sh [config/systemN_dev.yaml]`.
 
 > Reproduction status: **not yet verified** for either SOTA system. Update this line once each run reproduces the reported dev-set score.
 
@@ -124,6 +119,9 @@ We report the official DCASE 2026 Task 2 metric for each machine type: AUC (sour
 Code under `third_party/` keeps its original license:
 
 - Baseline: NTT license, see `LICENSEv2.1.pdf` in that folder.
+- Huang_QWS: **no license file in the vendored copy.** Coursework use only.
+- Kim_LUDO: MIT.
+- Krag_AAU: **no license file in the vendored copy.** Coursework use only.
 - Zhang_JAIST: MIT.
 - Moradi_JKU: **no license file in the upstream repository.** We use it for coursework only and do not redistribute it outside this course.
 
