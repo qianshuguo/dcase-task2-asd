@@ -24,17 +24,23 @@ The project has two stages:
 
 ## Systems we build on
 
-All three are vendored, unmodified, under [`third_party/`](third_party/). Ranks are each team's best system on the official 2026 leaderboard (about 175 systems).
+All of these are vendored, unmodified, under [`third_party/`](third_party/). Directories are named `r<rank>_<surname>_<affiliation>`. The rank is that of each team's best system on the official 2026 leaderboard (about 175 systems).
 
 | Role | Directory | Authors | Source | Official rank / score |
 |---|---|---|---|---|
 | Baseline | [`r68_baseline_ae`](third_party/r68_baseline_ae) | Nishida et al. (task organizers; code by NTT CS Labs) | [nttcslab/dcase2023_task2_baseline_ae](https://github.com/nttcslab/dcase2023_task2_baseline_ae) v5.3.0 | 68 / 59.80 (MSE mode) |
 | SOTA method A | [`r47_zhang_jaist`](third_party/r47_zhang_jaist) | Zhang Cheng, Masashi Unoki (JAIST, Japan) | [infolence/DCASE2026_Task2](https://github.com/infolence/DCASE2026_Task2) — Zhang_JAIST | 47 / 61.03 |
 | SOTA method B | [`r52_moradi_jku`](third_party/r52_moradi_jku) | Yasaman Shokriazar, Arian Moradi, Felix Leber, Alfiia Ziganshina (JKU Linz, Austria) | [ArianCodeM/dcase2026-task2-noise-aware-uasd](https://github.com/ArianCodeM/dcase2026-task2-noise-aware-uasd) — Moradi_JKU | 52 / 60.80 |
+| Additional reference | [`r19_krag_aau`](third_party/r19_krag_aau) | Carl-Emil F. Krag, Christian Rhod, Emil Rosenlund, Simon Bøgh Bræck (Aalborg University, Denmark) | [EmilRosenlund/DCASE_2026_AAU_CE_8_822](https://github.com/EmilRosenlund/DCASE_2026_AAU_CE_8_822) — Krag_AAU | 19 / 62.59 (task2_4; task2_1 is rank 38) |
+| Additional reference | [`r27_huang_qws`](third_party/r27_huang_qws) | Kaixing Ding, Da Huang, Aoyu Liu (Quectel Wireless Solutions, Hefei, China) | [huangda0217/dcase](https://github.com/huangda0217/dcase) — Huang_QWS | 27 / 62.04 |
+| Additional reference | [`r53_kim_ludo`](third_party/r53_kim_ludo) | JeongSik Kim, JongWoo Sung, HyeonJun Bae, BoRyeon Kim, JiAn Lee | [UTurtle/residual_view_dcase2026_task2](https://github.com/UTurtle/residual_view_dcase2026_task2) — Kim_LUDO | 53 / 60.73 (task2_3) |
 
 - **Baseline (autoencoder).** 128-band log-mel energies with 5 stacked frames (640-dim input) feed a dense autoencoder with an 8-unit bottleneck. Anomaly score: MSE reconstruction error, or Mahalanobis distance in "selective Mahalanobis" mode. It uses only the near-mic channel.
 - **Method A (Zhang_JAIST).** Frozen pre-trained BEATs embeddings with per-channel branches, a graph-refined memory bank and kNN distance scoring, then score-level fusion across channels and systems. See the `run_*_dcase2026.py` scripts and `make_dcase2026_submission.py`.
 - **Method B (Moradi_JKU).** Frozen BEATs and EAT encoders on several "views" of the stereo signal, including Wiener denoising with the far mic as the noise reference. Scoring uses LDKNN, followed by a global weighted fusion of four components. See [`METHOD_SUMMARY.md`](third_party/r52_moradi_jku/METHOD_SUMMARY.md) and the included technical report.
+- **Krag_AAU.** Three tracks: BEATs and SSLAM fine-tuned with an ArcFace auxiliary classification objective (machine type × domain × attribute × channel classes), plus a 2-channel residual autoencoder. Scorers include kNN, GMM and AE error; fusion uses min-pooling with rank (offline) or z-score (online) normalization. The four submitted systems differ only in which scorers they combine; task2_4 adds GMM. See the included `P8.pdf` report.
+- **Huang_QWS.** Wiener denoising of the near mic, using the far mic as the noise reference. Features are sub-band spectra, BEATs embeddings and spectral contrast. Scoring is per feature, followed by adaptive geometric rank fusion whose weights depend on the source/target domain gap. The decision threshold comes from a Gamma fit. Entry point: `main.py`.
+- **Kim_LUDO.** Built on GenRepASD. Frozen SSLAM / BEATs / DaSheng embeddings for the near and far channels form a "residual view" in embedding space (α = 0.5). The memory bank is augmented with MemMixup (λ = 0.9) and reduced by PRPS prototype selection (128 prototypes); scoring is 1-NN distance. Entry points: `run_residual_view.py` and `scripts/run_residual_view_{dev,eval}.sh`.
 
 ## Planned modifications
 
@@ -51,8 +57,11 @@ All three are vendored, unmodified, under [`third_party/`](third_party/). Ranks 
 .
 ├── README.md
 └── third_party/           # upstream code, kept unmodified
+    ├── r19_krag_aau/      # Krag_AAU system
+    ├── r27_huang_qws/     # Huang_QWS system
     ├── r47_zhang_jaist/   # Zhang_JAIST system
     ├── r52_moradi_jku/    # Moradi_JKU system
+    ├── r53_kim_ludo/      # Kim_LUDO system
     └── r68_baseline_ae/   # official baseline + data download scripts
 ```
 
