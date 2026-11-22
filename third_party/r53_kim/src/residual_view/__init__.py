@@ -1,2 +1,0 @@
-"""Residual-view utilities."""
-
