@@ -23,21 +23,17 @@ Smaller inputs can be derived from feats.npy without running SSLAM again:
     56 tokens:  feats.mean(2)            -> (N, V, 8, 768)   (rank 53 pooling)
     7 tokens:   feats.mean((2, 3))       -> (N, V, 768)
 
-Usage (from the repo root):
-    # 1) pseudo dataset: train/ + val/ (normal, pseudo_fault, room_event), 14000 clips
-    python multiview/extract_sslam.py \
-        --root "/path/to/pseudo_dataset" \
-        --sslam_dir ./transformer-ssl-asd/sslam \
-        --out embeddings/pseudo_dataset --limit 16      # quick test first
+Usage (from the repo root), one run over the whole "final data" folder
+(dcase2026_dev train + test and pseudo/, 15400 clips):
+    python 2_multiview/extract_sslam.py \
+        --root "/path/to/final data" \
+        --sslam_dir /path/to/sslam \
+        --out /path/to/embeddings --limit 16            # quick test first
     # then drop --limit for the full run
+    # on a Mac add --device mps (Apple GPU); default is cuda if present, else cpu
 
-    # 2) DCASE dev test clips (7 machines x 200), for AUC / pAUC
-    python multiview/extract_sslam.py \
-        --root "/path/to/dcase2026_dev" --pattern "*/test/*.wav" \
-        --sslam_dir ./transformer-ssl-asd/sslam --out embeddings/dcase_dev_test
-
-files.csv paths match the "file" column of pseudo_dataset/all_samples.csv,
-so labels (kind, machine, domain, ...) can be joined on it.
+files.csv paths match the "file" column of "final data/metadata.csv",
+so labels (set, kind, label, machine, domain, ...) can be joined on it.
 
 --sslam_dir must contain the folder SSLAM_pretrain/ (config.json,
 model.safetensors, configuration_eat.py, model_core.py, eat_model.py,
