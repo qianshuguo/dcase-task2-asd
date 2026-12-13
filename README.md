@@ -45,9 +45,11 @@ All numbers, per machine and per run, are in [`docs/experiment_log.md`](docs/exp
 ```
 .
 ├── README.md
+├── requirements.txt
 ├── 1_pseudo_fault/            # stage 1: build pseudo faults from FSD50K sounds
 │   ├── select_fsd50k.py       #   pick FSD50K clips (train groups A/B, val group C)
-│   └── build_pseudo_dataset.py#   mix them into normal train clips (near vs far mic)
+│   ├── build_pseudo_dataset.py#   mix them into normal train clips (near vs far mic)
+│   └── make_final_data.py     #   one folder with all clips + metadata.csv
 ├── 2_multiview/               # stage 2-3: Mod 1 + frozen encoder
 │   ├── views.py               #   7 views: near, far, wiener, near/far HPSS harmonic + percussive
 │   └── extract_sslam.py       #   SSLAM layer 12 (rank 53's code) -> (7, 8 time, 8 bands, 768) per clip
@@ -61,6 +63,8 @@ All numbers, per machine and per run, are in [`docs/experiment_log.md`](docs/exp
 │   ├── select_views.py        #   try every view subset on raw features
 │   ├── lomo.py                #   leave-one-machine-out selection over any set of results
 │   └── attention_fusion.ipynb #   prototype notebook (method 3), kept for reference
+├── data/
+│   └── metadata.csv           # one row per clip (15,400): split, label, how each pseudo clip was made
 ├── docs/
 │   └── experiment_log.md      # every result we report
 └── third_party/               # upstream systems, kept unmodified
@@ -70,11 +74,11 @@ Not in git (too large, see `.gitignore`):
 
 - `embeddings/`: SSLAM features of all 15,400 clips (`feats.npy`, about 11 GB).
 - `runs/`: one folder per experiment (`emb.npy`, `model.pt`, logs) plus the result CSVs.
-- `../final data/`: the audio (DCASE dev set + pseudo clips) and `metadata.csv`, which every script joins on.
+- `../final data/`: the audio (DCASE dev set + pseudo clips, about 10 GB). Its `metadata.csv` is the same file as `data/metadata.csv`.
 
 ## How to run
 
-Run all commands from `dcase-task2-asd/`. Scripts default to `embeddings/` and `../final data/metadata.csv`.
+Install the packages with `pip install -r requirements.txt`, then run all commands from `dcase-task2-asd/`. Scripts default to `embeddings/` and `../final data/metadata.csv`.
 
 ### 1. Pseudo faults
 
@@ -82,9 +86,10 @@ Run all commands from `dcase-task2-asd/`. Scripts default to `embeddings/` and `
 python 1_pseudo_fault/select_fsd50k.py --fsd_root ../FSD50Kdata --out ../FSD50Kdata/selected
 python 1_pseudo_fault/build_pseudo_dataset.py --dcase_root "../final data/dcase2026_dev" \
     --fsd_selected ../FSD50Kdata/selected --out pseudo_dataset
+python 1_pseudo_fault/make_final_data.py --data "../final data" --pseudo pseudo_dataset
 ```
 
-Per machine this gives 450 pseudo faults and 450 room events for training, plus 100 held-out pseudo faults (unseen sound classes) for validation. DCASE test clips are never touched. These clips, together with the DCASE dev set, make up `../final data/` (see its own README for the folder layout and `metadata.csv` columns).
+Per machine this gives 450 pseudo faults and 450 room events for training, plus 100 held-out pseudo faults (unseen sound classes) for validation. DCASE test clips are never touched. `make_final_data.py` copies the pseudo clips next to the DCASE dev set and writes `metadata.csv`; with the same inputs it gives exactly `data/metadata.csv`.
 
 ### 2. Views and SSLAM features
 

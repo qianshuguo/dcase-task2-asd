@@ -6,3 +6,6 @@
 embeddings/
 runs/
 __pycache__/
+
+# course handouts
+docs/*.pdf

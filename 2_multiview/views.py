@@ -1,32 +1,14 @@
-"""Mod 1: turn one stereo DCASE clip into 7 mono views for SSLAM.
+"""Mod 1: make 7 mono views from one stereo clip (ch0 = near mic, ch1 = far mic).
 
-Views (index: name):
-    0 near          ch0, unchanged
-    1 far           ch1, unchanged
-    2 wiener        near denoised with far as the noise reference
-    3 near_harm     HPSS harmonic part of near   (steady hum, tones)
-    4 near_perc     HPSS percussive part of near (clicks, hits)
-    5 far_harm      HPSS harmonic part of far
-    6 far_perc      HPSS percussive part of far
+    near, far                 the two channels as they are
+    wiener                    near with the far mic used as noise reference:
+                              gain = sqrt(max(|N|^2 - 0.5 |F|^2, 0) / |N|^2)  (as in Huang_QWS)
+    near_harm, near_perc      HPSS of near (librosa, soft masks: harm + perc ~ near)
+    far_harm, far_perc        HPSS of far
 
-Every view is float32, 16 kHz, same length as the input.
-
-Wiener gain (as in rank 27 Huang_QWS; rank 52 JKU uses alpha=1, no sqrt):
-    gain = sqrt(max(|N|^2 - alpha*|F|^2, 0) / (|N|^2 + eps)),  alpha = 0.5
-HPSS: median filtering on the STFT magnitude (FitzGerald 2010, librosa),
-soft masks, so harm + perc ~= the original signal.
-
-Usage as a library:
-    from views import load_stereo, make_views, VIEW_SETS
-    near, far = load_stereo("clip.wav")
-    v = make_views(near, far)            # dict name -> 1-D array
-    x = stack_views(v, VIEW_SETS[7])     # (7, n_samples)
-
-Quick check from the shell (writes one wav per view + a spectrogram png):
-    python views.py clip1.wav [clip2.wav ...] --out view_checks
+To listen to / look at the views of some clips:
+    python 2_multiview/views.py clip1.wav clip2.wav --out view_checks
 """
-
-from __future__ import annotations
 
 import argparse
 from pathlib import Path
@@ -45,16 +27,8 @@ HPSS_MARGIN = 1.0      # 1.0 = soft split, harm + perc ~= input
 VIEW_NAMES = ["near", "far", "wiener",
               "near_harm", "near_perc", "far_harm", "far_perc"]
 
-# View combinations for the 2 / 3 / 7 experiments.
-VIEW_SETS = {
-    2: ["near", "far"],
-    3: ["near", "far", "wiener"],
-    7: VIEW_NAMES,
-}
 
-
-def load_stereo(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
-    """Read a 2-channel wav -> (near, far) float32 at 16 kHz."""
+def load_stereo(path):
     x, sr = sf.read(str(path), dtype="float32", always_2d=True)
     if sr != SR:
         raise ValueError(f"{path}: expected {SR} Hz, got {sr}")
@@ -63,39 +37,35 @@ def load_stereo(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
     return x[:, 0].copy(), x[:, 1].copy()
 
 
-def _stft(y: np.ndarray) -> np.ndarray:
+def _stft(y):
     return librosa.stft(y, n_fft=N_FFT, hop_length=HOP, window="hann")
 
 
-def _istft(S: np.ndarray, n: int) -> np.ndarray:
+def _istft(S, n):
     return librosa.istft(S, hop_length=HOP, window="hann", length=n).astype(np.float32)
 
 
-def wiener(S_near: np.ndarray, S_far: np.ndarray, n: int,
-           alpha: float = WIENER_ALPHA) -> np.ndarray:
-    """Near-mic STFT times a gain that removes what the far mic also hears."""
+def wiener(S_near, S_far, n, alpha=WIENER_ALPHA):
     p_near = np.abs(S_near) ** 2
     p_far = np.abs(S_far) ** 2
     gain = np.sqrt(np.maximum(p_near - alpha * p_far, 0.0) / (p_near + 1e-10))
     return _istft(S_near * gain, n)
 
 
-def hpss(S: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
-    """Split one STFT into harmonic and percussive waveforms."""
+def hpss(S, n):
     H, P = librosa.decompose.hpss(S, kernel_size=HPSS_KERNEL, margin=HPSS_MARGIN)
     return _istft(H, n), _istft(P, n)
 
 
-def make_views(near: np.ndarray, far: np.ndarray,
-               names: list[str] | None = None) -> dict[str, np.ndarray]:
-    """Return the requested views (default: all 7) as name -> waveform."""
+def make_views(near, far, names=None):
+    """-> dict view name -> waveform, for the requested views (default all 7)."""
     names = VIEW_NAMES if names is None else names
     bad = set(names) - set(VIEW_NAMES)
     if bad:
         raise ValueError(f"unknown views: {sorted(bad)}")
 
     n = len(near)
-    out: dict[str, np.ndarray] = {}
+    out = {}
     if "near" in names:
         out["near"] = near.astype(np.float32)
     if "far" in names:
@@ -116,18 +86,16 @@ def make_views(near: np.ndarray, far: np.ndarray,
     return {k: out[k] for k in names}
 
 
-def stack_views(views: dict[str, np.ndarray], names: list[str]) -> np.ndarray:
-    """(n_views, n_samples) array in the given order, ready for the encoder."""
+def stack_views(views, names):
     return np.stack([views[k] for k in names], axis=0)
 
 
-# ---------------------------------------------------------------- checks --
-
-def _rms_db(y: np.ndarray) -> float:
+def _rms_db(y):
     return 20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-12)
 
 
-def check_clip(path: Path, out_dir: Path) -> None:
+def check_clip(path, out_dir):
+    # one wav per view + a spectrogram figure, to check the views by ear and eye
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -163,7 +131,7 @@ def check_clip(path: Path, out_dir: Path) -> None:
     plt.close(fig)
 
 
-def main() -> None:
+def main():
     import librosa.display  # noqa: F401  (needed by check_clip)
 
     ap = argparse.ArgumentParser(description=__doc__,

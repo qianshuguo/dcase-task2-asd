@@ -1,21 +1,11 @@
-"""Select FSD50K eval clips used as pseudo-fault sources.
+"""Pick the FSD50K eval clips we use as fault sounds.
 
-Groups
-  A_impulsive  : short hits, repeated periodically            (training)
-  B_friction   : friction / continuous sounds                 (training)
-  C_validation : held-out classes, never used for training    (validation)
+A = short hits (train), B = friction / hiss (train), C = classes kept for validation only.
+Clips that also have music, speech, engine, fan, ... labels are skipped, and a clip with
+any C label goes to C, so train and val never share a sound class.
 
-Rules
-  - A clip is dropped if it carries any EXCLUDE label (music, speech, engines, fans...).
-  - A clip with any C label goes to C only, so no sound class is shared between
-    training and validation.
-  - Otherwise the first matching class in A, then B, decides the group.
-
-Usage
-  python select_fsd50k.py --fsd_root ../../FSD50Kdata --out ../../FSD50Kdata/selected
+    python 1_pseudo_fault/select_fsd50k.py --fsd_root ../FSD50Kdata --out ../FSD50Kdata/selected
 """
-
-from __future__ import annotations
 
 import argparse
 import csv
@@ -37,7 +27,7 @@ EXCLUDE = {
 }
 
 
-def assign(labels: set[str]) -> tuple[str, str] | None:
+def assign(labels):
     if labels & EXCLUDE:
         return None
     for cls in GROUPS["C_validation"]:          # C first: keep it fully held out
@@ -50,7 +40,7 @@ def assign(labels: set[str]) -> tuple[str, str] | None:
     return None
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fsd_root", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
@@ -60,7 +50,7 @@ def main() -> None:
     gt = args.fsd_root / "FSD50K.ground_truth" / "eval.csv"
     audio_dir = args.fsd_root / args.audio_dir
 
-    rows_by_group: dict[str, list[dict]] = {g: [] for g in GROUPS}
+    rows_by_group = {g: [] for g in GROUPS}
     with open(gt, newline="") as f:
         for row in csv.DictReader(f):
             labels = set(row["labels"].split(","))
@@ -101,7 +91,7 @@ def main() -> None:
 
     for group, rows in rows_by_group.items():
         print(group, len(rows))
-        counts: dict[str, int] = {}
+        counts = {}
         for r in rows:
             counts[r["class"]] = counts.get(r["class"], 0) + 1
         for cls in GROUPS[group]:

@@ -1,34 +1,16 @@
-"""Build the train / val pseudo-fault dataset from the DCASE 2026 dev set.
+"""Make pseudo faults and room events from the normal DCASE train clips.
 
-Per machine type (1000 normal train clips: 990 source + 10 target):
+Per machine: 100 source clips are held out for validation, the other 900 are split in half.
+  pseudo fault (label 1): an FSD50K sound added at the machine, loud in near, quiet and
+                          1.5-3 ms late in far. Or (25%) the near signal is changed
+                          directly: amplitude wobble, band boost/cut, clipping, dropouts.
+  room event   (label 0): the same kind of sound, but loud in far and quiet in near.
+  val faults use sound classes never used in training (group C).
+All random choices are written to the CSVs. DCASE test clips are never read.
 
-  val/<machine>/
-    normal/        100  held-out source clips, unchanged            label 0
-    pseudo_fault/  100  same 100 clips + C-group (held-out) sounds  label 1
-  train/<machine>/
-    normal/        900  890 source + all 10 target, unchanged       label 0
-    room_event/    450  sound louder in FAR, quiet/late copy in near label 0
-    pseudo_fault/  450  fault at the machine: louder in NEAR         label 1
-
-The 900 training clips are shuffled and split in half: 450 become pseudo
-faults, the other 450 room events (disjoint). DCASE test clips are never read.
-
-Fault methods (train, 450 per machine)
-  A_impulsive 50% : short hit from a FSD50K A-group clip, repeated every 0.2-2 s
-  B_friction  25% : 1-5 s segment of a FSD50K B-group clip
-  mod         25% : change the near signal itself (am / band / clip / dropout)
-Room events use A (2/3) and B (1/3) sounds only.
-Val faults use the C group (Hammer, Ratchet_and_pawl -> impulsive; Sawing -> friction).
-
-Every random choice is stored in the CSVs, so each file can be traced and
-regenerated. Unchanged normal clips are hard links (no extra disk space).
-
-Usage
-  python build_pseudo_dataset.py --dcase_root <dcase2026_dev> \
-      --fsd_selected <FSD50Kdata/selected> --out <output dir> [--machines fan]
+    python 1_pseudo_fault/build_pseudo_dataset.py --dcase_root <dcase2026_dev> \
+        --fsd_selected <FSD50Kdata/selected> --out pseudo_dataset
 """
-
-from __future__ import annotations
 
 import argparse
 import csv
@@ -64,8 +46,7 @@ FIELDS = ["file", "source_file", "machine", "section", "domain", "attribute",
           "fsd_fname", "snr_db", "delay_samples", "atten_db", "params", "seed"]
 
 
-# ---------------------------------------------------------------- helpers
-def parse_name(name: str) -> dict:
+def parse_name(name):
     m = re.match(r"section_(\d+)_(source|target)_train_normal_(\d{4})_?(.*)\.wav$", name)
     if not m:
         raise ValueError(f"unexpected file name {name}")
@@ -73,9 +54,9 @@ def parse_name(name: str) -> dict:
             "attribute": m.group(4) or "noAttribute"}
 
 
-def stratified_pick(files: list[str], n: int, rng) -> list[str]:
+def stratified_pick(files, n, rng):
     """Pick n files with each attribute keeping its share of the total."""
-    strata: dict[str, list[str]] = {}
+    strata = {}
     for f in files:
         strata.setdefault(parse_name(f)["attribute"], []).append(f)
     keys = sorted(strata)
@@ -91,7 +72,7 @@ def stratified_pick(files: list[str], n: int, rng) -> list[str]:
     return sorted(picked)
 
 
-def load_fsd(path: Path) -> np.ndarray:
+def load_fsd(path):
     x, sr = sf.read(path, dtype="float32", always_2d=True)
     x = x.mean(axis=1)
     if sr != SR:
@@ -100,14 +81,14 @@ def load_fsd(path: Path) -> np.ndarray:
     return x
 
 
-def frame_rms(x: np.ndarray, hop: int = 160) -> np.ndarray:
+def frame_rms(x, hop=160):
     n = len(x) // hop
     if n == 0:
         return np.array([np.sqrt(np.mean(x ** 2) + 1e-12)])
     return np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1) + 1e-12)
 
 
-def fade(x: np.ndarray, ms: float = 5.0) -> np.ndarray:
+def fade(x, ms=5.0):
     n = min(int(SR * ms / 1000), len(x) // 2)
     if n > 0:
         w = np.linspace(0, 1, n, dtype=np.float32)
@@ -117,26 +98,25 @@ def fade(x: np.ndarray, ms: float = 5.0) -> np.ndarray:
     return x
 
 
-def delay(x: np.ndarray, n: int) -> np.ndarray:
+def delay(x, n):
     return np.concatenate([np.zeros(n, np.float32), x[: len(x) - n]])
 
 
-def active_mask(f: np.ndarray, hop: int = 160, floor_db: float = -40.0) -> np.ndarray:
+def active_mask(f, hop=160, floor_db=-40.0):
     r = frame_rms(f, hop)
     on = 20 * np.log10(r / r.max()) > floor_db
     mask = np.repeat(on, hop)
     return np.concatenate([mask, np.zeros(len(f) - len(mask), bool)])
 
 
-def scale_to_snr(f: np.ndarray, ref: np.ndarray, snr_db: float) -> np.ndarray:
+def scale_to_snr(f, ref, snr_db):
     m = active_mask(f)
     p_f = np.mean(f[m] ** 2) + 1e-12
     p_r = np.mean(ref[m] ** 2) + 1e-12
     return f * np.sqrt(p_r / p_f * 10 ** (snr_db / 10))
 
 
-# ------------------------------------------------------- fault tracks
-def impulsive_track(src: np.ndarray, n: int, rng) -> tuple[np.ndarray, dict]:
+def impulsive_track(src, n, rng):
     r = frame_rms(src)
     peak = int(np.argmax(r)) * 160
     period = rng.uniform(*PERIOD_S)
@@ -158,7 +138,7 @@ def impulsive_track(src: np.ndarray, n: int, rng) -> tuple[np.ndarray, dict]:
                    "n_hits": n_hits, "src_peak_s": round(peak / SR, 3)}
 
 
-def friction_track(src: np.ndarray, n: int, rng) -> tuple[np.ndarray, dict]:
+def friction_track(src, n, rng):
     dur = rng.uniform(*FRICTION_S)
     L = int(dur * SR)
     if len(src) < L:
@@ -172,7 +152,7 @@ def friction_track(src: np.ndarray, n: int, rng) -> tuple[np.ndarray, dict]:
                    "src_offset_s": round(s0 / SR, 3)}
 
 
-def apply_mod(near: np.ndarray, method: str, rng) -> tuple[np.ndarray, dict]:
+def apply_mod(near, method, rng):
     n = len(near)
     if method == "am":
         f, m, ph = rng.uniform(1, 20), rng.uniform(0.2, 0.5), rng.uniform(0, 2 * np.pi)
@@ -206,14 +186,13 @@ def apply_mod(near: np.ndarray, method: str, rng) -> tuple[np.ndarray, dict]:
     raise ValueError(method)
 
 
-# ------------------------------------------------------------- builder
 class FsdPool:
     """Draw clips without replacement, reshuffling when the pool runs out."""
 
-    def __init__(self, rows: list[dict], rng):
+    def __init__(self, rows, rng):
         self.rows, self.rng, self.order = rows, rng, []
 
-    def draw(self) -> dict:
+    def draw(self):
         if not self.order:
             self.order = list(self.rng.permutation(len(self.rows)))
         return self.rows[self.order.pop()]
@@ -257,7 +236,7 @@ def make_sample(near, far, kind, method, fsd_row, fsd_root, rng):
     return near, far, info
 
 
-def write_wav(path: Path, near: np.ndarray, far: np.ndarray) -> None:
+def write_wav(path, near, far):
     x = np.stack([near, far], axis=1)
     peak = np.abs(x).max()
     if peak > 0.99:
@@ -265,14 +244,14 @@ def write_wav(path: Path, near: np.ndarray, far: np.ndarray) -> None:
     sf.write(path, x, SR, subtype="PCM_16")
 
 
-def counts_from_mix(mix: dict, total: int) -> list[str]:
+def counts_from_mix(mix, total):
     keys = list(mix)
     c = {k: int(round(mix[k] * total)) for k in keys}
     c[keys[0]] += total - sum(c.values())
     return [k for k in keys for _ in range(c[k])]
 
 
-def build_machine(machine: str, mi: int, args, fsd: dict) -> list[dict]:
+def build_machine(machine, mi, args, fsd):
     rng = np.random.default_rng([SEED, mi])
     train_dir = args.dcase_root / machine / "train"
     files = sorted(p.name for p in train_dir.glob("*.wav"))
@@ -292,7 +271,7 @@ def build_machine(machine: str, mi: int, args, fsd: dict) -> list[dict]:
     mod_cycle = list(rng.permutation(
         [MOD_METHODS[i % 4] for i in range(fault_methods.count("mod"))]))
 
-    rows: list[dict] = []
+    rows = []
 
     def emit(split, kind, label, src_name, method_group, out_name, seed_idx):
         meta = parse_name(src_name)
@@ -360,14 +339,14 @@ def build_machine(machine: str, mi: int, args, fsd: dict) -> list[dict]:
     return rows
 
 
-def write_csv(path: Path, rows: list[dict]) -> None:
+def write_csv(path, rows):
     with open(path, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS)
         w.writeheader()
         w.writerows(rows)
 
 
-def main() -> None:
+def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dcase_root", required=True, type=Path)
     ap.add_argument("--fsd_selected", required=True, type=Path)
@@ -375,7 +354,7 @@ def main() -> None:
     ap.add_argument("--machines", nargs="*", default=MACHINES)
     args = ap.parse_args()
 
-    fsd: dict[str, list[dict]] = {}
+    fsd = {}
     for g in ("A_impulsive", "B_friction", "C_validation"):
         with open(args.fsd_selected / f"{g}.csv", newline="") as f:
             fsd[g] = list(csv.DictReader(f))

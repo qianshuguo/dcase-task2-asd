@@ -2,7 +2,7 @@
 
 All numbers are on the **dev TEST set** (7 machines x 200 clips = 1,400 clips; 100 normal / 100 anomalous per machine,
 half source / half target). Nothing from the test set is used for training or for the memory banks.
-Single seed (0) everywhere unless stated. Generated from the files in `runs/` on 2026-12-12.
+Single seed (0) everywhere unless stated. The numbers come from the result CSVs in `runs/` (not in git).
 
 ## How the numbers are computed
 
@@ -19,14 +19,15 @@ Single seed (0) everywhere unless stated. Generated from the files in `runs/` on
 
 References (dev set, official score): DCASE baseline MAHALA 57.66; Kim_LUDO residual view without PRPS 62.4;
 Kim_LUDO System 1 (residual + PRPS) 63.24 (from the Kim et al. technical report).
-## Numbers to report: leave-one-machine-out only (added 2026-12-12)
+
+## Main results: leave-one-machine-out
 
 Any choice made by looking at test scores (view subset, memory bank, head training setting) is data leakage
 if the same test scores are then reported. So every choice is made inside leave-one-machine-out (LOMO,
 `3_fusion head/lomo.py`): for each machine, the choice is made on the other 6 machines and the held-out machine
 is scored with it; the 7 held-out results give the official score below.
-Scores elsewhere in this log that pick the best of several options on all 7 machines (e.g. 63.8, 64.3 for
-wiener + near_perc) are NOT to be reported as results.
+The tables in Steps 1-3 below show every option on all 7 machines. Picking the best row from them
+(e.g. 63.8 for wiener + near_perc) uses the test labels, so those are not results, only the raw data for LOMO.
 
 | system | what LOMO chooses | official | AUC-src | AUC-tgt | pAUC |
 |---|---|---|---|---|---|
@@ -90,7 +91,9 @@ Head: TokenPrep (view/time/band tags) -> 1-layer Transformer -> pooling. Loss = 
 | v7_448_lam0_pv_lr1e-5_md | 59.2 | 59.1 | 59.3 | 59.2 |
 | v7_448_lam0_pv_lr1e-6 | 58.1 | 58.3 | 57.9 | 58.1 |
 
-## Step 2. No-head baselines and Wiener vs residual
+## Step 2. Which views (raw features, no head)
+
+### 2a. Baselines and wiener vs residual
 
 **Test, quick AUC (%)**
 
@@ -116,7 +119,7 @@ Head: TokenPrep (view/time/band tags) -> 1-layer Transformer -> pooling. Loss = 
 
 mean cosine similarity between the wiener and residual embeddings: 0.92 (near vs wiener 0.986).
 
-## Step 3. View subset selection on raw features (`select_views.py`, plain bank)
+### 2b. All view subsets (`select_views.py`, plain bank)
 
 **Single views (official %)**
 
@@ -165,9 +168,9 @@ All 7 views: 59.1; all 7 + residual: 60.4.
 | sliderEmu | near_perc | 58.4 |
 | valveEmu | wiener+near_perc | 79.5 |
 
-Honest LOMO official score 63.1 vs 63.8 when picking on all 7 machines (same result with or without residual as a candidate).
+LOMO official score: 63.1, the same with or without residual as a candidate.
 
-## Step 4. Fusion head on the selected views
+## Step 3. Fusion head on the chosen views
 
 Same head settings as the best 7-view run (lam 0, per_view, lr 1e-5, CE on machine type), but only the selected views.
 Each head is compared with the raw (no-head) features of the same views.
@@ -190,7 +193,7 @@ Each head is compared with the raw (no-head) features of the same views.
 
 | run | official plain | shiftall | both | AUC-src (plain) | AUC-tgt (plain) | pAUC (plain) |
 |---|---|---|---|---|---|---|
-| raw_wp (no head) | 63.8 | 64.2 | **64.3** | 73.6 | 66.7 | 57.8 |
+| raw_wp (no head) | 63.8 | 64.2 | 64.3 | 73.6 | 66.7 | 57.8 |
 | wp_448_lam0_pv_lr1e-5 | 62.7 | 62.7 | 63.0 | 71.5 | 63.4 | 59.2 |
 | raw_near4 (no head) | 61.9 | 62.2 | 62.5 | 70.4 | 65.1 | 56.5 |
 | near4_448_lam0_pv_lr1e-5 | 61.7 | 61.5 | 61.6 | 70.3 | 62.7 | 58.3 |
@@ -204,4 +207,4 @@ Each head is compared with the raw (no-head) features of the same views.
 | raw_near4 | 86.8 / 71.5 / 62.8 | 63.4 / 82.5 / 50.9 | 62.4 / 60.7 / 58.6 | 58.1 / 44.5 / 49.7 | 71.2 / 51.3 / 52.7 | 73.9 / 60.7 / 53.6 | 77.0 / 84.3 / 67.3 |
 | near4 head | 88.1 / 60.1 / 59.0 | 76.3 / 87.5 / 62.7 | 61.7 / 59.8 / 58.0 | 53.7 / 46.3 / 51.1 | 70.2 / 50.0 / 52.6 | 68.7 / 54.7 / 54.2 | 73.2 / 80.8 / 70.2 |
 
-Best overall so far: raw wiener + near_perc with the "both" bank, official 64.3 (plain 63.8; LOMO view choice 63.1).
+Result to report (LOMO, see the top of this file): raw wiener + near_perc 63.1, fusion head on the same views 62.2.
