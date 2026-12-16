@@ -107,6 +107,8 @@ def main():
     ap.add_argument("--target_per_batch", type=int, default=0)
     ap.add_argument("--pool", default="all", choices=["all", "per_view"])
     ap.add_argument("--n_heads", type=int, default=6)
+    ap.add_argument("--head_layers", type=int, default=2, choices=[1, 2],
+                    help="classifier / fault heads: 1 = one linear layer, 2 = MLP with a hidden layer")
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--patience", type=int, default=5)
     ap.add_argument("--batch_size", type=int, default=64)
@@ -153,7 +155,7 @@ def main():
     print(f"train: {len(nonfault)} non-fault ({len(target_nonfault)} target) + {len(fault)} pseudo fault")
 
     model = FusionHead(n_views=len(views), n_classes=len(classes), n_heads=args.n_heads,
-                       dropout=args.dropout, pool=args.pool).to(device)
+                       dropout=args.dropout, pool=args.pool, head_layers=args.head_layers).to(device)
     print(f"params {sum(p.numel() for p in model.parameters()):,}, embedding dim {model.emb_dim}")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
 

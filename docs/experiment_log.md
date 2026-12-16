@@ -208,3 +208,50 @@ Each head is compared with the raw (no-head) features of the same views.
 | near4 head | 88.1 / 60.1 / 59.0 | 76.3 / 87.5 / 62.7 | 61.7 / 59.8 / 58.0 | 53.7 / 46.3 / 51.1 | 70.2 / 50.0 / 52.6 | 68.7 / 54.7 / 54.2 | 73.2 / 80.8 / 70.2 |
 
 Result to report (LOMO, see the top of this file): raw wiener + near_perc 63.1, fusion head on the same views 62.2.
+
+## Step 3b. One-layer classifier heads (2026-12-13)
+
+Same as step 3, but the machine classifier and the fault head are a single linear layer
+(`--head_layers 1`: z -> 7 and z -> 1) instead of an MLP with a hidden layer (z -> 256 -> 7, z -> 128 -> 1).
+Runs: wp_448_lam0_pv_lr1e-5_h1, np_448_lam0_pv_lr1e-5_h1. Both best at epoch 1 (val AUC 0.9645 / 0.9630).
+Each held-out machine uses the views its fold picked in step 2 (sliderEmu: near_perc, others: wiener + near_perc), plain bank.
+
+| system | official | AUC-src | AUC-tgt | pAUC | ToyCar | ToyCarEmu | bearingEmu | fan | gearboxEmu | sliderEmu | valveEmu |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| no head | 63.1 | 72.7 | 65.9 | 57.4 | 73.5 | 65.3 | 61.7 | 52.3 | 59.1 | 58.4 | 79.5 |
+| head, 2-layer classifier | 62.2 | 71.1 | 63.0 | 58.8 | 69.0 | 72.9 | 60.5 | 52.4 | 56.7 | 55.6 | 76.9 |
+| head, 1-layer classifier | 62.8 | 73.4 | 62.6 | 59.1 | 65.6 | 76.4 | 61.0 | 53.8 | 57.4 | 56.4 | 77.4 |
+
+The one-layer classifier is 0.6 above the two-layer one but still 0.3 below no head; AUC-target still drops (65.9 -> 62.6).
+Single seed, so the 0.6 gap may be noise.
+
+## Step 4b. Bank chosen after the views (2026-12-14)
+
+LOMO in two stages from `runs/select_views_res_{plain,memmix,shiftall,both}.csv`: each fold first picks the view
+subset on the other 6 machines with the plain bank (same picks as the 63.1 run), then picks the bank for that subset
+on the same 6 machines. Done inline in Python (no script yet).
+
+| selection | official | AUC-src | AUC-tgt | pAUC |
+|---|---|---|---|---|
+| views only, plain bank | 63.1 | 72.7 | 65.9 | 57.4 |
+| views, then bank | 63.3 | 71.2 | 68.1 | 56.9 |
+| views and bank together | 62.8 | 70.3 | 67.5 | 57.0 |
+
+- Views, then bank: 6 folds pick both, ToyCar picks shiftall. Held-out: ToyCar 71.9, ToyCarEmu 64.6, bearingEmu 61.6,
+  fan 53.3, gearboxEmu 60.2, sliderEmu 59.1, valveEmu 79.5.
+- The bank effect is -0.3 to +0.2 depending on how it is selected, within single-seed noise: no reliable gain.
+
+## Step 3b-bank. Head vs no head with the step-2 bank (2026-12-14)
+
+No retraining: the bank only changes scoring. `score.py runs/raw_np runs/np_448_lam0_pv_lr1e-5 --out runs/score_np_allbanks.csv`
+added the other banks for the near_perc runs. Each fold uses the views and bank picked in step 4b
+(wiener + near_perc with both; ToyCar fold shiftall; sliderEmu fold near_perc with both).
+
+| system | official | AUC-src | AUC-tgt | pAUC |
+|---|---|---|---|---|
+| no head, step-2 bank | 63.3* | 71.2 | 68.1 | 57.0 |
+| head, step-2 bank | 62.5 | 70.4 | 64.6 | 58.4 |
+
+*63.35 from score.py vs 63.34 from select_views.py (float differences); reported as 63.3.
+Per machine, head: ToyCar 69.2, ToyCarEmu 72.1, bearingEmu 60.7, fan 52.9, gearboxEmu 57.4, sliderEmu 56.0, valveEmu 76.5.
+Same picture as with the plain bank (63.1 vs 62.2): the head lowers AUC-target and raises pAUC.
